@@ -55,6 +55,18 @@ LEVEL 1:        EASY         LEVEL 2:INTERMEDIATE        LEVEL 3: HARD
 
 ### Competition Guidelines
 
+#### General Rules
+  
+  * Eligibility: Open to all registered participants as per organizer guidelines. 
+
+  * Team Size: 1-2 members per team.
+
+  *  Fair Play: Cheating, plagiarism, or use of unauthorized exploits/scripts is strictly prohibited.
+
+  *  Respect: Participants must maintain professionalism; harassment or sabotage of other teams will result in disqualification.
+
+  *  Scope: Attacks are only permitted on the competition infrastructure. External systems are off-limits.
+
 #### Structure
 
     Level 1 (Beginner): 
