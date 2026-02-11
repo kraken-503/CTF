@@ -1,0 +1,131 @@
+Good — for a CTF you want a **tight, reproducible restriction** that’s hard to escape but still lets players interact with the challenge. Below I give a practical, testable setup that **forces an SSH session into a restricted bash environment that only exposes shell builtins**, plus a stronger option (chroot/container) and a list of common escape vectors to watch for.
+
+---
+
+### Summary of approach
+- **Use `Match User` + `ForceCommand`** in `sshd_config` to force a root-owned wrapper script for the CTF user.  
+- The wrapper **clears the environment, disables dangerous builtins, locks PATH**, and then `exec`s a restricted interactive bash (`-r`).  
+- Keep the wrapper owned by root and not writable by the challenge user.  
+- For production/real CTFs, prefer a **chroot or container** to prevent filesystem writes and other escapes.
+
+---
+
+### 1 — Create the CTF user
+```bash
+sudo adduser ctfuser
+# prevent normal shell logins (we'll force the wrapper via sshd_config)
+sudo chsh -s /usr/sbin/nologin ctfuser
+```
+
+---
+
+### 2 — Root-owned wrapper script (forced by SSH)
+Create `/usr/local/bin/ctf-shell` (owned by root, mode `755`, not writable by `ctfuser`):
+
+```bash
+sudo tee /usr/local/bin/ctf-shell > /dev/null <<'EOF'
+#!/bin/bash
+# Minimal, root-owned wrapper to harden the interactive shell environment.
+
+# 1) Clear environment that could influence dynamic linking or PATH
+unset LD_PRELOAD LD_LIBRARY_PATH IFS ENV BASH_ENV
+export PATH=
+readonly PATH
+
+# 2) Disable potentially dangerous builtins in this shell
+#    (disable 'enable' itself last so user cannot re-enable)
+for b in eval exec command builtin source . fg bg jobs disown history enable; do
+  enable -n "$b" 2>/dev/null || true
+done
+
+# 3) Make some variables readonly and safe
+PS1='ctf\$ '
+export PS1
+readonly PS1
+
+# 4) Drop into a restricted interactive bash
+exec /bin/bash --noprofile --norc -r -i
+EOF
+
+sudo chown root:root /usr/local/bin/ctf-shell
+sudo chmod 755 /usr/local/bin/ctf-shell
+```
+
+**Why this works:** the script runs as the authenticated user but is owned by root and not writable by them. It clears environment variables, empties `PATH` (so no external binaries are found), disables dangerous builtins for the current shell, then `exec`s a restricted interactive bash. Because `enable -n` was run before the final `exec`, the new shell inherits the disabled builtins state.
+
+---
+
+### 3 — Force SSH to run the wrapper for that user
+Edit `/etc/ssh/sshd_config` and add near the end:
+
+```text
+Match User ctfuser
+    ForceCommand /usr/local/bin/ctf-shell
+    X11Forwarding no
+    AllowTcpForwarding no
+    PermitTTY yes
+```
+
+Then restart sshd:
+```bash
+sudo systemctl restart sshd
+```
+
+---
+
+### 4 — What the player will (and won’t) be able to do
+- **Will be able to:** use shell builtins that remain enabled (e.g., `echo`, `read`, `printf`, variable expansion, redirection, loops, conditionals).  
+- **Will not be able to:** run external binaries (because `PATH` is empty), use disabled builtins (`exec`, `enable`, `command`, `history`, etc.), or spawn arbitrary shells outside the forced command.
+
+---
+
+### 5 — Important escape vectors and mitigations
+Even with the above, **builtins + redirection can still be powerful**. Common issues and mitigations:
+
+- **Redirection to writable paths** — players can create files with `>` or `cat > file`.  
+  *Mitigation:* make the challenge directory read-only (mount as read-only) or place challenge files in a read-only location; ensure no writable directories are in the chroot/jail or home.
+- **Shell features that write files** — `printf`/`echo` with `>` can create scripts.  
+  *Mitigation:* restrict filesystem write permissions; use chroot or container.
+- **Sourcing files** — if `.` or `source` is allowed, players can source files to run code. We disabled `source`/`.` above.
+- **File descriptors and /proc tricks** — advanced users can sometimes use `/proc/self/fd` to access file descriptors. Prevent by using chroot/container and careful permissioning.
+- **Network access** — if any builtin or allowed mechanism can open sockets (rare), disable forwarding and network access at the container or firewall level. `AllowTcpForwarding no` helps for SSH.
+- **SUID binaries elsewhere** — ensure no SUID binaries are reachable inside the environment that could be abused.
+
+---
+
+### 6 — Stronger, recommended option for CTFs: chroot or container
+For a robust CTF environment, **run the forced shell inside a chroot or container**:
+- **Chroot**: configure `ChrootDirectory` in `sshd_config` or chroot inside the wrapper. Populate the jail with only the files the challenge needs, and make most of it read-only. This prevents writes and access to host files.
+- **Container**: run each challenge in a disposable container (Docker/LXC) with a minimal image, read-only mounts, and no network. Containers are easier to reset between players and safer for risky challenges.
+
+---
+
+### 7 — Testing checklist
+1. From another account, `ssh ctfuser@host` and verify you land in the restricted shell.  
+2. Try `which ls`, `ls`, `python`, `ssh`, `cd`, `enable`, `exec` — they should fail or be disabled.  
+3. Try `echo hi > /tmp/test` to confirm whether writes are possible; adjust permissions accordingly.  
+4. Try to spawn a new shell (`/bin/sh`) — should fail because PATH is empty and direct execs are disabled.
+
+---
+
+### 8 — Example quick debug commands (as admin)
+- Show wrapper ownership and perms:
+```bash
+ls -l /usr/local/bin/ctf-shell
+```
+- Confirm `sshd_config` Match block is active:
+```bash
+sudo sshd -T | sed -n '1,200p'   # inspect effective sshd settings
+```
+- Test login locally:
+```bash
+sudo -u ctfuser /usr/local/bin/ctf-shell
+# or from another host: ssh ctfuser@yourhost
+```
+
+---
+
+### Final notes and recommendations
+- The wrapper + restricted bash is **good for simple CTFs** where you want players to use only shell syntax and builtins.  
+- For **serious isolation** (prevent file writes, /proc tricks, or kernel-level escapes), use a **chroot or container** and treat the wrapper as an extra layer inside that jail.  
+- Always test escape attempts aggressively before deploying to players. If you want, tell me the exact challenge files and the level of write access you want players to have and I’ll produce a tailored `sshd_config`, wrapper script, and a minimal chroot layout 

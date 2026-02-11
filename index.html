@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CTF — Winter Is Coming</title>
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+  <style>
+    :root{
+      --bg:#071018;
+      --panel:#0f1720;
+      --accent:#c9b37e;
+      --muted:#9b9486;
+      --glass: rgba(255,255,255,0.03);
+      --wave:#2fb6ff;
+      --prog:#c9b37e;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:linear-gradient(180deg,var(--bg),#02060a);color:#efe9dd;font-family:Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial; -webkit-font-smoothing:antialiased;}
+    .wrap{max-width:1100px;margin:28px auto;padding:28px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25));box-shadow:0 12px 40px rgba(0,0,0,0.7);border:1px solid var(--glass)}
+    header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .sigil{width:84px;height:84px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b0f12,#1b1b1b);border:2px solid rgba(201,179,126,0.12);box-shadow:0 8px 20px rgba(0,0,0,0.6)}
+    .sigil img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+    h1{font-size:1.6rem;color:var(--accent);letter-spacing:1px}
+    .meta{color:var(--muted);font-size:0.95rem}
+    .layout{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.12));padding:16px;border-radius:10px;border:1px solid var(--glass)}
+    .terminal{background:#041018;border-radius:8px;padding:14px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Courier New", monospace;color:#9be7ff;min-height:260px;overflow:auto}
+    .terminal .line{margin-bottom:10px}
+    .b64{display:inline-block;padding:8px;border-radius:6px;background:rgba(255,255,255,0.02);color:#d6f7e6}
+    .controls{display:flex;gap:8px;margin-top:12px;align-items:center}
+    .btn{padding:10px 12px;border-radius:8px;border:none;background:var(--accent);color:#0b0b0b;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    #wavewrap{background:#021018;border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.03)}
+    #waveform{height:96px}
+    .player-row{display:flex;gap:10px;align-items:center;margin-top:12px}
+    .small{font-size:0.9rem;color:var(--muted)}
+    .flag-row{display:flex;gap:8px;margin-top:14px}
+    .flag-input{flex:1;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.03);color:#fff;font-family:monospace}
+    .hint{margin-top:12px;color:#d6f7e6}
+    .footer{margin-top:14px;color:var(--muted);font-size:0.9rem;text-align:center}
+    @media (max-width:980px){ .layout{grid-template-columns:1fr} .sigil{width:64px;height:64px} }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="sigil" aria-hidden="false" role="img" aria-label="House sigil">
+        <img src="./img/logo.png" alt="sigil">
+      </div>
+      <div>
+        <h1>Winter Is Coming — CTF</h1>
+        <div class="meta">Category: Web · Points: 200 · Forensics · Audio</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="panel" aria-labelledby="challenge">
+        <h2 id="challenge" style="color:var(--accent);font-family:inherit;margin-bottom:10px">Challenge: The Maester's Echo</h2>
+
+        <div class="terminal" id="terminal" aria-live="polite">
+          <div class="line">$ maester@castle:~$</div>
+          <div class="line">A whisper was recorded before the long night. The maester hid a clue in the sound.</div>
+          <div class="line">Play the recording, inspect the waveform, and extract the secret.</div>
+          <div class="line">Hint: common flag format is <span class="b64">flag{...}</span></div>
+        </div>
+
+        <div id="wavewrap" style="margin-top:14px">
+          <div id="waveform"></div>
+          <div class="player-row">
+            <button id="playBtn" class="btn">Play</button>
+            <button id="pauseBtn" class="btn ghost">Pause</button>
+            <label class="small" style="display:flex;align-items:center;gap:8px">
+              Volume
+              <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" style="width:120px">
+            </label>
+            <label class="small" style="margin-left:auto;display:flex;align-items:center;gap:8px">
+              Replace audio
+              <input id="file" type="file" accept="audio/*" style="color:transparent">
+            </label>
+          </div>
+        </div>
+
+        <div class="flag-row">
+          <input id="flagInput" class="flag-input" placeholder="submit flag (e.g. flag{...})" aria-label="Flag input">
+          <button id="submitBtn" class="btn">Submit</button>
+        </div>
+
+        <div id="result" class="hint"></div>
+      </main>
+
+      <aside class="panel" aria-labelledby="info">
+        <h3 id="info" style="color:var(--accent);font-family:inherit;margin-bottom:8px">Forensics Tools</h3>
+        <div style="color:var(--muted);margin-bottom:10px">Use the waveform to spot patterns, silence, or hidden tones. Try spectrograms and slow playback.</div>
+        <div style="margin-top:8px">
+          <div style="font-weight:700;color:#f3e9d6">Local Hints</div>
+          <div style="color:var(--muted);margin-top:8px">Base64 fragments may appear in the terminal. The flag is a short phrase derived from the audio.</div>
+        </div>
+        <div style="margin-top:14px">
+          <div style="font-weight:700;color:#f3e9d6">Leaderboard</div>
+          <div style="color:var(--muted);margin-top:8px">No entries yet. Be the first to claim the glory.</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">Place <strong>audio.wav</strong> in the same folder or use the Replace audio control to load your file.</div>
+  </div>
+
+  <script src="https://unpkg.com/wavesurfer.js"></script>
+  <script>
+    const wavesurfer = WaveSurfer.create({
+      container: '#waveform',
+      waveColor: getComputedStyle(document.documentElement).getPropertyValue('--wave').trim() || '#2fb6ff',
+      progressColor: getComputedStyle(document.documentElement).getPropertyValue('--prog').trim() || '#c9b37e',
+      cursorColor: '#ffffff',
+      height: 96,
+      responsive: true,
+      normalize: true
+    });
+
+    wavesurfer.load('audio.wav');
+
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const vol = document.getElementById('vol');
+    const file = document.getElementById('file');
+    const submitBtn = document.getElementById('submitBtn');
+    const flagInput = document.getElementById('flagInput');
+    const result = document.getElementById('result');
+
+    playBtn.addEventListener('click', () => {
+      wavesurfer.play();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      wavesurfer.pause();
+    });
+
+    vol.addEventListener('input', (e) => {
+      wavesurfer.setVolume(parseFloat(e.target.value));
+    });
+
+    file.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      wavesurfer.load(url);
+      result.textContent = 'Loaded local audio.';
+    });
+
+    wavesurfer.on('ready', () => {
+      wavesurfer.setVolume(parseFloat(vol.value));
+    });
+
+    wavesurfer.on('finish', () => {
+      wavesurfer.seekTo(0);
+    });
+
+    const REAL_FLAG = 'flag{winter_is_here}';
+
+    submitBtn.addEventListener('click', () => {
+      const v = (flagInput.value || '').trim();
+      result.textContent = '';
+      if (!v) {
+        result.textContent = 'Enter a flag.';
+        result.style.color = '#ffd6d6';
+        return;
+      }
+      if (v === REAL_FLAG) {
+        result.textContent = 'Correct! The maester nods. You found the flag.';
+        result.style.color = '#bff0c6';
+      } else {
+        result.textContent = 'Incorrect. Try again or inspect the audio.';
+        result.style.color = '#ffd6d6';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        wavesurfer.isPlaying() ? wavesurfer.pause() : wavesurfer.play();
+      }
+    });
+  </script>
+</body>
+</html>
+
