@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Winter Is Coming — Base</title>
+  <style>
+    @font-face {
+      font-family: "GameOfThrones";
+      src: url("GameOfThrones.woff2") format("woff2"),
+           url("./fonts/Game of Thrones.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root{
+      --bg:#071018;
+      --panel:#0f1720;
+      --accent:#c9b37e;
+      --muted:#bdb6a6;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:linear-gradient(180deg,var(--bg),#02060a);color:#efe9dd;font-family: "Georgia", "Times New Roman", serif; -webkit-font-smoothing:antialiased;}
+    body{display:flex;align-items:center;justify-content:center;padding:28px}
+    .wrap{width:100%;max-width:900px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25));border-radius:12px;padding:28px;box-shadow:0 12px 40px rgba(0,0,0,0.7);border:1px solid var(--glass);}
+    header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .sigil { width:72px; height:72px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#111 0%,#1b1b1b 100%); box-shadow:0 8px 20px rgba(0,0,0,0.6), inset 0 -6px 12px rgba(0,0,0,0.4); border:2px solid rgba(201,179,126,0.12); overflow:hidden; flex:0 0 72px; }
+    .sigil img.sigil-logo { width:100%; height:100%; object-fit:contain; display:block; border-radius:6px; background:transparent; }
+    .ashara { width:160px; max-width:100%; height:auto; border-radius:8px; display:block; margin-top:12px; }
+    h1{font-size:1.6rem;line-height:1.05;font-family:"GameOfThrones", serif;color:var(--accent);letter-spacing:1px}
+    p.lead{color:var(--muted);margin-top:6px;font-size:0.95rem}
+    main{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.12));padding:16px;border-radius:10px;border:1px solid var(--glass)}
+    .terminal{background:#041018;border-radius:8px;padding:14px;font-family:monospace;color:#9be7ff;min-height:220px;overflow:auto}
+    .terminal .b64{color:#d6f7e6;background:rgba(255,255,255,0.02);padding:8px;border-radius:6px;display:inline-block;margin-top:8px}
+    .controls{display:flex;gap:8px;margin-top:12px}
+    .btn{padding:10px 12px;border-radius:8px;border:none;background:var(--accent);color:#0b0b0b;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    footer{margin-top:14px;color:var(--muted);font-size:0.9rem;text-align:center}
+    @media (max-width:880px){ main{grid-template-columns:1fr} .sigil{width:56px;height:56px;font-size:26px} .ashara{width:120px} }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="sigil" aria-hidden="false" role="img" aria-label="House sigil">
+        <img class="sigil-logo" src="./img/logo.png" alt="House sigil logo">
+      </div>
+      <div>
+        <h1>Winter Is Coming</h1>
+        <p class="lead">I wish you good fortunes in the wars to come, and now it begins</p>
+      </div>
+    </header>
+    <main>
+      <section class="panel" aria-labelledby="challenge">
+        <h2 id="challenge" style="font-family:GameOfThrones,serif;margin-bottom:8px;color:var(--accent)">Base Stage</h2>
+        <div class="terminal" id="terminal" aria-live="polite">
+          <div style="color:#cfefff;">$ maester@castle:~$</div>
+          <div style="margin-top:8px;color:#d6f7e6;">Welcome. This is a minimal scaffold — add your interactive elements, forms, and scripts here.</div>
+          <div class="b64" aria-hidden="true">VGhlIGZyb3N0IGhvbGRzIG1vcmUu</div>
+          <img class="ashara" src="./img/ashara-dayne.jpg" alt="Ashara Dayne">
+        </div>
+        <div class="controls">
+          <button class="btn">Start</button>
+          <button class="btn ghost">Docs</button>
+        </div>
+      </section>
+      <aside class="panel" aria-labelledby="info">
+        <h3 id="info" style="margin-bottom:8px;color:var(--accent);font-family:GameOfThrones,serif">Info</h3>
+        <p style="color:var(--muted);margin-bottom:10px">Points: <strong>100</strong></p>
+        <p style="color:var(--muted)">Category: <strong>Web</strong></p>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
