@@ -120,3 +120,6 @@ LEVEL 1:        EASY         LEVEL 2:INTERMEDIATE        LEVEL 3: HARD
    * Prizes: Those team who has the most number of flags by the end of the competition.
 
    * Support: Technical help desk available during the event.
+
+#### Registration link
+  * [link](https://docs.google.com/forms/d/e/1FAIpQLSc3BHAvkCt2pGN1nAjxtVqubcMkrqhvrTXbbRUij7Wkcbjtlg/viewform?usp=dialog)
