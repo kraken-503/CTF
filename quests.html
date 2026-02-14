@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hall of House Dayne</title>
+    <style>
+      @font-face {
+        font-family: "GameOfThrones";
+        src: url("./fonts/Game of Thrones.ttf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+
+      :root {
+        --bg: #071018;
+        --accent: #c9b37e;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg), #02060a);
+        color: #efe9dd;
+        font-family: "GameOfThrones", serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 40px 20px;
+      }
+
+      h1 {
+        font-size: 3rem;
+        color: var(--accent);
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        text-shadow: 0 0 10px rgba(201, 179, 126, 0.7);
+      }
+
+      .divider {
+        width: 80%;
+        height: 2px;
+        background: var(--accent);
+        margin: 30px 0;
+        box-shadow: 0 0 8px rgba(201, 179, 126, 0.6);
+      }
+
+      .spectrogram-container {
+        width: 80%;
+        max-width: 800px;
+        margin-top: 30px;
+      }
+
+      #waveform {
+        margin-bottom: 20px;
+      }
+
+      #spectrogram {
+        height: 200px;
+      }
+
+      .back-btn { margin-top: 30px; background: var(--accent); border: none; padding: 10px 20px; font-family: "GameOfThrones", serif; font-size: 1rem; cursor: pointer; border-radius: 5px; color: #071018; transition: background 0.3s ease; }
+
+
+      button {
+        background: var(--accent);
+        border: none;
+        padding: 10px 20px;
+        font-family: "GameOfThrones", serif;
+        font-size: 1rem;
+        cursor: pointer;
+        border-radius: 5px;
+        color: #071018;
+        transition: background 0.3s ease;
+      }
+
+      button:hover {
+        background: #e0c98f;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>That Sounds Familiar</h1>
+
+    <div class="divider"></div>
+<div id="waveform"></div>
+<button id="playBtn">Play / Pause</button>
+
+<script src="https://unpkg.com/wavesurfer.js"></script>
+<script>
+  const wavesurfer = WaveSurfer.create({
+    container: "#waveform",
+    waveColor: "#c9b37e",
+    progressColor: "#efe9dd",
+    cursorColor: "#c9b37e",
+    height: 100
+  });
+
+  wavesurfer.load("./audios/morse.wav");
+
+  document.getElementById("playBtn").addEventListener("click", () => {
+    wavesurfer.playPause();
+  });
+</script>
+
+     <button class="back-btn" onclick="window.location.href='index.html'"> Back to Hall </button>
+  </body>
+</html>
+

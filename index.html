@@ -27,39 +27,116 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        overflow: hidden;
+        justify-content: flex-start;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding-top: 40px;
       }
 
-      .title-wrap {
+      /* Heading wrap */
+      .heading {
         display: flex;
         align-items: center;
         gap: 16px;
-        z-index: 1;
+        margin-bottom: 30px;
       }
 
       h1 {
-        font-size: 2.5rem;
+        font-size: 3rem;
         color: var(--accent);
-        letter-spacing: 2px;
+        letter-spacing: 3px;
         text-transform: uppercase;
       }
+      
+      .clue-text {
+  max-width: 70%;
+  margin-top: 40px;
+  font-size: 1.4rem;
+  text-align: center;
+  color: var(--accent);
+  line-height: 1.6;
+}
+
 
       .logo {
-        width: 64px;
-        height: 64px;
-        border-radius: 30px;
+        width: 80px;
+        height: 80px;
+        border-radius: 40px;
         background: #1b1b1b;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
+        border: 2px solid var(--accent);
+        box-shadow: 0 0 12px rgba(201, 179, 126, 0.6);
       }
 
       .logo img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+      }
+
+      /* Map styling */
+      .map-container {
+        margin-top: 80px;
+        max-width: 60%;
+        border: 3px solid var(--accent);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 0 20px rgba(201, 179, 126, 0.5);
+      }
+
+      .map-container img {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: sepia(40%) contrast(1.1) brightness(0.9);
+      }
+
+      /* Hamburger menu */
+      .hamburger {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 30px;
+        height: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        cursor: pointer;
+        z-index: 2;
+      }
+
+      .hamburger div {
+        height: 4px;
+        background: var(--accent);
+        border-radius: 2px;
+      }
+
+      .menu {
+        position: absolute;
+        top: 60px;
+        right: 20px;
+        background: #1b1b1b;
+        border: 2px solid var(--accent);
+        border-radius: 10px;
+        padding: 10px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: 0 0 12px rgba(201, 179, 126, 0.6);
+      }
+
+      .menu a {
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 1.2rem;
+        text-transform: uppercase;
+      }
+
+      .menu a:hover {
+        color: #fff;
       }
 
       /* Snowflake styling */
@@ -81,12 +158,40 @@
     </style>
   </head>
   <body>
-    <div class="title-wrap">
+    <!-- Hamburger menu -->
+    <div class="hamburger" onclick="toggleMenu()">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+
+    <div class="menu" id="menu">
+      <a href="house_dayne.html">House Dayne</a>
+      <a href="quests.html">Noble Quests</a>
+      <a href="ssh.html">Kings Table</a>
+    </div>
+
+    <div class="heading">
       <div class="logo">
         <img src="./img/logo.png" alt="House Sigil" />
       </div>
       <h1>Winter Is Coming</h1>
     </div>
+
+    <div class="map-container">
+      <img src="./img/map.jpg" alt="Medieval Map" />
+    </div>
+     <script src="script.js"></script>
+      <script src="scripts.js"></script>
+      <br><br>
+    <div class="clue-text">
+  <p>
+    In the age of kings and whispers, secrets were never spoken but drawn. 
+    Seek ye the parchment of lands, for upon its faded lines lies the path 
+    to truth. The map itself is no mere decoration—it is the key, the clue 
+    that guides the worthy.
+  </p>
+</div>
 
     <script>
       function createSnowflake() {
@@ -104,6 +209,12 @@
       }
 
       setInterval(createSnowflake, 300);
+
+      function toggleMenu() {
+        const menu = document.getElementById("menu");
+        menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+      }
     </script>
   </body>
 </html>
+
