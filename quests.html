@@ -62,8 +62,18 @@
         height: 200px;
       }
 
-      .back-btn { margin-top: 30px; background: var(--accent); border: none; padding: 10px 20px; font-family: "GameOfThrones", serif; font-size: 1rem; cursor: pointer; border-radius: 5px; color: #071018; transition: background 0.3s ease; }
-
+      .back-btn {
+        margin-top: 30px;
+        background: var(--accent);
+        border: none;
+        padding: 10px 20px;
+        font-family: "GameOfThrones", serif;
+        font-size: 1rem;
+        cursor: pointer;
+        border-radius: 5px;
+        color: #071018;
+        transition: background 0.3s ease;
+      }
 
       button {
         background: var(--accent);
@@ -86,27 +96,28 @@
     <h1>That Sounds Familiar</h1>
 
     <div class="divider"></div>
-<div id="waveform"></div>
-<button id="playBtn">Play / Pause</button>
+    <div id="waveform"></div>
+    <button id="playBtn">Play / Pause</button>
 
-<script src="https://unpkg.com/wavesurfer.js"></script>
-<script>
-  const wavesurfer = WaveSurfer.create({
-    container: "#waveform",
-    waveColor: "#c9b37e",
-    progressColor: "#efe9dd",
-    cursorColor: "#c9b37e",
-    height: 100
-  });
+    <script src="https://unpkg.com/wavesurfer.js"></script>
+    <script>
+      const wavesurfer = WaveSurfer.create({
+        container: "#waveform",
+        waveColor: "#c9b37e",
+        progressColor: "#efe9dd",
+        cursorColor: "#c9b37e",
+        height: 100,
+      });
 
-  wavesurfer.load("./audios/morse.wav");
+      wavesurfer.load("morse.wav");
 
-  document.getElementById("playBtn").addEventListener("click", () => {
-    wavesurfer.playPause();
-  });
-</script>
+      document.getElementById("playBtn").addEventListener("click", () => {
+        wavesurfer.playPause();
+      });
+    </script>
 
-     <button class="back-btn" onclick="window.location.href='index.html'"> Back to Hall </button>
+    <button class="back-btn" onclick="window.location.href = 'index.html'">
+      Back to Hall
+    </button>
   </body>
 </html>
-
